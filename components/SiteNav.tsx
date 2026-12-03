@@ -12,11 +12,11 @@ export function SiteNav() {
   const pathname = usePathname();
 
   return (
-    <header className="border-b border-white/[0.06] bg-[#0f1115]">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+    <header className="border-b border-white/10 bg-[#0f1115]">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="text-sm font-semibold tracking-tight text-neutral-100 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/70 rounded-md px-1 py-0.5"
+          className="text-lg font-semibold tracking-tight text-neutral-100 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/70 rounded-md px-1 py-0.5"
         >
           Hardware &amp; Utility Lab
         </Link>
@@ -33,11 +33,10 @@ export function SiteNav() {
                 key={item.href}
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/70 sm:text-sm ${
-                  isActive
-                    ? "bg-blue-500/15 text-blue-300"
-                    : "text-neutral-400 hover:bg-white/5 hover:text-neutral-200"
-                }`}
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/70 sm:text-sm ${isActive
+                  ? "bg-orange-600 text-white"
+                  : "text-white hover:bg-white/5 hover:text-neutral-200"
+                  }`}
               >
                 {item.label}
               </Link>

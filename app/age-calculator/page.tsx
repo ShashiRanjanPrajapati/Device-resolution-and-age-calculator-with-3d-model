@@ -1,181 +1,155 @@
-"use client";
+import type { Metadata } from "next";
+import { AgeCalculatorClient } from "@/components/AgeCalculatorClient";
+import { getSiteUrl } from "@/lib/site-url";
 
-import { useEffect, useState } from "react";
-import { AgeHumanStage3D } from "@/components/AgeHumanStage3D";
-import {
-  type AgeCalculationResult,
-  calculateCalendarAge,
-  getLocalToday,
-  parseCalendarDate,
-} from "@/lib/age-calculator";
+export const metadata: Metadata = {
+  title: "3D Age Calculator — Exact Age & Interactive 3D Figure",
+  description:
+    "Free 3D Age Calculator. Enter your date of birth to calculate your exact age in years, months, and days and explore an interactive 3D human model for your age group.",
+  keywords: [
+    "3D age calculator",
+    "age calculator",
+    "calculate age in years months days",
+    "interactive 3D age calculator",
+    "date of birth calculator",
+    "birthday calculator",
+  ],
+  alternates: {
+    canonical: "/age-calculator",
+  },
+  openGraph: {
+    type: "website",
+    title: "3D Age Calculator — Exact Age & Interactive 3D Figure",
+    description:
+      "Calculate your exact calendar age in years, months, and days and preview an interactive 3D figure matching your age group.",
+    url: "/age-calculator",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "3D Age Calculator — Exact Age & Interactive 3D Figure",
+    description:
+      "Calculate your exact calendar age in years, months, and days with an interactive 3D human model.",
+  },
+};
 
-function formatIsoDate(year: number, month: number, day: number): string {
-  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-}
+const FAQS = [
+  {
+    question: "How does the 3D Age Calculator work?",
+    answer:
+      "Enter your date of birth and click Calculate age. The tool computes your exact calendar age in years, months, and days using your local calendar date and renders an interactive 3D figure matching your age stage.",
+  },
+  {
+    question: "Which age groups have 3D models?",
+    answer:
+      "The 3D Age Calculator includes seven distinct 3D stages: Infant (under 1 year), Toddler (1–2 years), Young child (3–5 years), School-age child (6–12 years), Teenager (13–17 years), Adult (18–64 years), and Older adult (65+ years).",
+  },
+  {
+    question: "How are leap-year and February 29 birthdays handled?",
+    answer:
+      "Calendar anniversaries in shorter months—such as February 29 in non-leap years or month-end dates like January 31—are clamped to the last day of that month so age progression stays accurate.",
+  },
+  {
+    question: "Is my date of birth stored or sent to a server?",
+    answer:
+      "No. All age calculations and 3D rendering happen locally in your browser. Your date of birth is never saved to storage or sent over the network.",
+  },
+] as const;
 
 export default function AgeCalculatorPage() {
-  const [dobInput, setDobInput] = useState("");
-  const [maxDate, setMaxDate] = useState<string | undefined>(undefined);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<AgeCalculationResult | null>(null);
+  const siteUrl = getSiteUrl().origin;
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const today = getLocalToday();
-      setMaxDate(formatIsoDate(today.year, today.month, today.day));
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    if (!dobInput.trim()) {
-      setError("Please enter a date of birth.");
-      setResult(null);
-      return;
-    }
-
-    const parsedDob = parseCalendarDate(dobInput);
-    if (!parsedDob) {
-      setError("Please enter a valid calendar date.");
-      setResult(null);
-      return;
-    }
-
-    const currentToday = getLocalToday();
-    const calculation = calculateCalendarAge(parsedDob, currentToday);
-    if (!calculation.ok) {
-      setError(calculation.error);
-      setResult(null);
-      return;
-    }
-
-    setError(null);
-    setResult(calculation.result);
-  }
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        name: "3D Age Calculator",
+        url: `${siteUrl}/age-calculator`,
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "Any",
+        description:
+          "Interactive 3D Age Calculator that computes exact calendar age in years, months, and days with an age-appropriate 3D human model.",
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+        },
+        featureList: [
+          "Exact calendar age in years, months, and days",
+          "Interactive 3D human figure across 7 age stages",
+          "Orbit and zoom 3D controls",
+          "Leap-year and month-end date support",
+          "100% client-side privacy",
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: FAQS.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
+      },
+    ],
+  };
 
   return (
     <main className="min-h-full bg-[#0f1115] text-neutral-100">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         <header className="pb-8">
           <h1 className="text-2xl font-semibold tracking-tight text-neutral-50 sm:text-3xl">
-            Age Calculator
+            3D Age Calculator
           </h1>
           <p className="mt-1.5 text-sm text-neutral-400">
-            Calculate your exact calendar age in years, months, and days.
+            Calculate your exact calendar age in years, months, and days with an
+            interactive 3D figure.
           </p>
         </header>
 
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Left on desktop; Input -> Result stacked first on mobile */}
-          <section className="flex flex-col gap-6 lg:col-span-5">
-            {/* Input Card */}
-            <form
-              onSubmit={handleSubmit}
-              noValidate
-              className="rounded-2xl bg-[#16181d] p-6"
-            >
-              <label
-                htmlFor="dob"
-                className="block text-xs font-medium text-neutral-300"
-              >
-                Date of birth
-              </label>
+        <AgeCalculatorClient />
 
-              <div className="mt-2.5 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <input
-                  id="dob"
-                  name="dob"
-                  type="date"
-                  value={dobInput}
-                  max={maxDate}
-                  onChange={(e) => setDobInput(e.target.value)}
-                  aria-invalid={error ? "true" : undefined}
-                  aria-describedby={error ? "dob-error" : undefined}
-                  className="w-full rounded-lg bg-[#0f1115] px-3.5 py-2.5 text-sm tabular-nums text-neutral-100 ring-1 ring-white/10 transition focus:outline-none focus:ring-2 focus:ring-blue-400/70 [color-scheme:dark]"
-                />
+        {/* Clean below-the-fold documentation & FAQ for search indexing */}
+        <section
+          aria-labelledby="age-faq-heading"
+          className="mt-14 border-t border-white/[0.06] pt-10"
+        >
+          <h2
+            id="age-faq-heading"
+            className="text-base font-semibold tracking-tight text-neutral-200"
+          >
+            About the 3D Age Calculator
+          </h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-neutral-400">
+            This 3D Age Calculator computes your exact calendar age in years,
+            months, and days directly in your browser without timezone or
+            daylight-saving drift, and pairs the result with a rotatable,
+            zoomable 3D human model tailored to your life stage.
+          </p>
 
-                <button
-                  type="submit"
-                  className="shrink-0 rounded-lg bg-blue-500/20 px-4 py-2.5 text-sm font-medium text-blue-300 transition hover:bg-blue-500/30 hover:text-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/70"
-                >
-                  Calculate age
-                </button>
-              </div>
-
-              {error && (
-                <p
-                  id="dob-error"
-                  role="alert"
-                  className="mt-3 text-xs font-medium text-red-400"
-                >
-                  {error}
-                </p>
-              )}
-
-              <p className="mt-3 text-xs text-neutral-500">
-                Calculated locally in your browser. Nothing is stored or sent.
-              </p>
-            </form>
-
-            {/* Result Card */}
-            {result && (
+          <dl className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {FAQS.map((item) => (
               <div
-                aria-live="polite"
-                className="rounded-2xl bg-[#16181d] p-6"
+                key={item.question}
+                className="rounded-xl bg-[#16181d] p-5"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-neutral-400">
-                    Calculated age
-                  </span>
-                  <span className="text-xs font-medium text-blue-300">
-                    {result.ageGroup.label}
-                  </span>
-                </div>
-
-                <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums text-neutral-50 sm:text-4xl">
-                  {result.formatted}
-                </p>
-
-                <dl className="mt-6 divide-y divide-white/[0.06] border-t border-white/[0.06] text-sm">
-                  <div className="flex items-center justify-between py-2.5">
-                    <dt className="text-neutral-400">Age group</dt>
-                    <dd className="text-neutral-200">
-                      {result.ageGroup.label}{" "}
-                      <span className="text-neutral-500">
-                        ({result.ageGroup.rangeLabel})
-                      </span>
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between py-2.5">
-                    <dt className="text-neutral-400">Birthday today</dt>
-                    <dd className="text-neutral-200">
-                      {result.isBirthdayToday ? "Yes" : "No"}
-                    </dd>
-                  </div>
-                </dl>
+                <dt className="text-sm font-medium text-neutral-100">
+                  {item.question}
+                </dt>
+                <dd className="mt-2 text-xs leading-relaxed text-neutral-400">
+                  {item.answer}
+                </dd>
               </div>
-            )}
-          </section>
-
-          {/* Right on desktop; third in stack on mobile */}
-          <section className="lg:col-span-7">
-            {result ? (
-              <AgeHumanStage3D ageGroup={result.ageGroup} />
-            ) : (
-              <div className="flex h-[380px] flex-col items-center justify-center rounded-2xl bg-[#14161a] p-6 text-center sm:h-[460px]">
-                <p className="text-sm font-medium text-neutral-300">
-                  3D figure preview
-                </p>
-                <p className="mt-1.5 max-w-xs text-xs text-neutral-500">
-                  Enter a date of birth and select Calculate age to view an
-                  age-appropriate 3D figure.
-                </p>
-              </div>
-            )}
-          </section>
-        </div>
+            ))}
+          </dl>
+        </section>
       </div>
     </main>
   );

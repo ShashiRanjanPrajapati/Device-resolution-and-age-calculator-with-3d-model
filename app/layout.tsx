@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteNav } from "@/components/SiteNav";
+import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,9 +15,34 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Device Resolution Checker · 3D Hardware Lab",
+  metadataBase: getSiteUrl(),
+  title: {
+    default: "Device Resolution Checker · Hardware & Utility Lab",
+    template: "%s | Hardware & Utility Lab",
+  },
   description:
     "Interactive 3D device resolution checker with live viewport, physical pixel, refresh rate, color gamut, and hardware telemetry.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "Hardware & Utility Lab",
+    title: "Device Resolution Checker · Hardware & Utility Lab",
+    description:
+      "Interactive 3D device resolution checker with live viewport, physical pixel, refresh rate, color gamut, and hardware telemetry.",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Device Resolution Checker · Hardware & Utility Lab",
+    description:
+      "Interactive 3D device resolution checker and 3D Age Calculator.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
